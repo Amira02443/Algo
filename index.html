@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Algorithmes d'Optimisation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* === NAVBAR === */
+        nav {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            position: sticky;
+            top: 15px;
+            z-index: 100;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1em;
+            padding: 0.6rem 1.2rem;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        nav a:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        nav a.active {
+            background: rgba(255, 255, 255, 0.3);
+            font-weight: bold;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .problem-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .problem-title {
+            font-size: 1.8em;
+            color: #667eea;
+            margin-bottom: 20px;
+            text-align: center;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .algorithms-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 25px;
+            margin-top: 25px;
+        }
+
+        .algorithm-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .algorithm-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .algorithm-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .algorithm-icon {
+            font-size: 3em;
+            margin-right: 15px;
+        }
+
+        .algorithm-name {
+            font-size: 1.4em;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .explanation {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+            font-size: 0.9em;
+            line-height: 1.6;
+            color: #555;
+        }
+
+        .explanation h4 {
+            color: #667eea;
+            margin-bottom: 8px;
+            font-size: 1em;
+        }
+
+        .param-group {
+            margin-bottom: 15px;
+        }
+
+        .param-label {
+            display: block;
+            color: #555;
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+
+        input[type="number"], select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #43cea2 0%, #185a9d 100%);
+            margin-top: 5px;
+        }
+
+        .results {
+            margin-top: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-title {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .result-item {
+            padding: 8px 0;
+            color: #333;
+            border-bottom: 1px solid #eee;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-value {
+            font-weight: bold;
+            color: #764ba2;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            color: #667eea;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            animation: fadeIn 0.3s;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 900px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 15px;
+        }
+
+        .modal-title {
+            font-size: 1.8em;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .close-btn {
+            font-size: 2em;
+            color: #999;
+            cursor: pointer;
+            border: none;
+            background: none;
+            transition: color 0.3s;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.5;
+            margin: 20px 0;
+        }
+
+        .code-block pre {
+            margin: 0;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <!-- NAVBAR -->
+    <nav>
+        <div class="nav-container">
+            <a href="index.html" class="active">Accueil</a>
+            <a href="scheduling_guide_fixed.html">Guide Ordonnancement</a>
+            <a href="tsp_complete_guide.html">Guide TSP Complet</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>Algorithmes d'Optimisation</h1>
+
+        <!-- TSP -->
+        <div class="problem-section">
+            <h2 class="problem-title">Problème du Voyageur de Commerce (TSP)</h2>
+            <div class="algorithms-grid">
+                <!-- TABU -->
+                <div class="algorithm-card">
+                    <div class="algorithm-header">
+                        <div class="algorithm-icon">Recherche Tabou</div>
+                    </div>
+                    <div class="explanation">
+                        <h4>Principe</h4>
+                        Explore des solutions voisines en évitant de revisiter les solutions récentes grâce à une liste tabou.
+                    </div>
+                    <div class="param-group">
+                        <label class="param-label">Itérations</label>
+                        <input type="number" id="tsp-tabu-iter" value="1000" min="100">
+                    </div>
+                    <div class="param-group">
+                        <label class="param-label">Taille liste tabou</label>
+                        <input type="number" id="tsp-tabu-size" value="50" min="10">
+                    </div>
+                    <button class="btn" onclick="runTSPTabu()">Exécuter</button>
+                    <button class="btn btn-secondary" onclick="showCode('tsp-tabu')">Voir le Code</button>
+                    <div class="loading" id="tsp-tabu-loading">Calcul en cours...</div>
+                    <div class="results" id="tsp-tabu-results"></div>
+                </div>
+
+                <!-- SA -->
+                <div class="algorithm-card">
+                    <div class="algorithm-header">
+                        <div class="algorithm-icon">Recuit Simulé</div>
+                    </div>
+                    <div class="explanation">
+                        <h4>Principe</h4>
+                        Accepte parfois des solutions moins bonnes pour éviter les optimums locaux.
+                    </div>
+                    <div class="param-group">
+                        <label class="param-label">Température initiale</label>
+                        <input type="number" id="tsp-sa-temp-init" value="1000" min="100">
+                    </div>
+                    <div class="param-group">
+                        <label class="param-label">Taux de refroidissement</label>
+                        <input type="number" id="tsp-sa-cooling" value="0.95" step="0.01" min="0.8" max="0.99">
+                    </div>
+                    <div class="param-group">
+                        <label class="param-label">Itérations par température</label>
+                        <input type="number" id="tsp-sa-iter" value="500" min="100">
+                    </div>
+                    <button class="btn" onclick="runTSPSimulatedAnnealing()">Exécuter</button>
+                    <button class="btn btn-secondary" onclick="showCode('tsp-sa')">Voir le Code</button>
+                    <div class="loading" id="tsp-sa-loading">Calcul en cours...</div>
+                    <div class="results" id="tsp-sa-results"></div>
+                </div>
+
+                <!-- GA -->
+                <div class="algorithm-card">
+                    <div class="algorithm-header">
+                        <div class="algorithm-icon">Algorithme Génétique</div>
+                    </div>
+                    <div class="explanation">
+                        <h4>Principe</h4>
+                        Évolution darwinienne : sélection, croisement, mutation.
+                    </div>
+                    <div class="param-group">
+                        <label class="param-label">Taille population</label>
+                        <input type="number" id="tsp-ga-pop" value="100" min="20">
+                    </div>
+                    <div class="param-group">
+                        <label class="param-label">Générations</label>
+                        <input type="number" id="tsp-ga-gen" value="500" min="50">
+                    </div>
+                    <div class="param-group">
+                        <label class="param-label">Taux de mutation</label>
+                        <input type="number" id="tsp-ga-mut" value="0.1" step="0.01" min="0" max="1">
+                    </div>
+                    <div class="param-group">
+                        <label class="param-label">Croisement</label>
+                        <select id="tsp-ga-cross">
+                            <option value="1point">1 Point</option>
+                            <option value="2points">2 Points</option>
+                            <option value="uniform">Uniforme</option>
+                        </select>
+                    </div>
+                    <button class="btn" onclick="runTSPGenetic()">Exécuter</button>
+                    <button class="btn btn-secondary" onclick="showCode('tsp-ga')">Voir le Code</button>
+                    <div class="loading" id="tsp-ga-loading">Calcul en cours...</div>
+                    <div class="results" id="tsp-ga-results"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ORDONNANCEMENT -->
+        <div class="problem-section">
+            <h2 class="problem-title">Ordonnancement des Tâches</h2>
+            <div class="algorithms-grid">
+                <!-- TABU -->
+                <div class="algorithm-card">
+                    <div class="algorithm-header">
+                        <div class="algorithm-icon">Recherche Tabou</div>
+                    </div>
+                    <div class="explanation">
+                        <h4>Principe</h4>
+                        Répartit les tâches sur les machines en évitant les configurations récentes.
+                    </div>
+                    <div class="param-group">
+                        <label class="param-label">Machines</label>
+                        <input type="number" id="sched-tabu-machines" value="3" min="2">
+                    </div>
+                    <div class="param-group">
+                        <label class="param-label">Itérations</label>
+                        <input type="number" id="sched-tabu-iter" value="100" min="10">
+                    </div>
+                    <div class="param-group">
+                        <label class="param-label">Taille liste tabou</label>
+                        <input type="number" id="sched-tabu-size" value="10" min="5">
+                    </div>
+                    <button class="btn" onclick="runSchedulingTabu()">Exécuter</button>
+                    <button class="btn btn-secondary" onclick="showCode('sched-tabu')">Voir le Code</button>
+                    <div class="loading" id="sched-tabu-loading">Calcul en cours...</div>
+                    <div class="results" id="sched-tabu-results"></div>
+                </div>
+
+                <!-- SA -->
+                <div class="algorithm-card">
+                    <div class="algorithm-header">
+                        <div class="algorithm-icon">Recuit Simulé</div>
+                    </div>
+                    <div class="explanation">
+                        <h4>Principe</h4>
+                        Optimise l'ordonnancement en acceptant temporairement des solutions sous-optimales.
+                    </div>
+                    <div class="param-group">
+                        <label class="param-label">Machines</label>
+                        <input type="number" id="sched-sa-machines" value="3" min="2">
+                    </div>
+                    <div class="param-group">
+                        <label class="param-label">Température initiale</label>
+                        <input type="number" id="sched-sa-temp" value="100" min="10">
+                    </div>
+                    <div class="param-group">
+                        <label class="param-label">Taux de refroidissement</label>
+                        <input type="number" id="sched-sa-cooling" value="0.95" step="0.01" min="0.8" max="0.99">
+                    </div>
+                    <button class="btn" onclick="runSchedulingSA()">Exécuter</button>
+                    <button class="btn btn-secondary" onclick="showCode('sched-sa')">Voir le Code</button>
+                    <div class="loading" id="sched-sa-loading">Calcul en cours...</div>
+                    <div class="results" id="sched-sa-results"></div>
+                </div>
+
+                <!-- GA -->
+                <div class="algorithm-card">
+                    <div class="algorithm-header">
+                        <div class="algorithm-icon">Algorithme Génétique</div>
+                    </div>
+                    <div class="explanation">
+                        <h4>Principe</h4>
+                        Évolution de solutions pour minimiser le makespan.
+                    </div>
+                    <div class="param-group">
+                        <label class="param-label">Machines</label>
+                        <input type="number" id="sched-ga-machines" value="3" min="2">
+                    </div>
+                    <div class="param-group">
+                        <label class="param-label">Population</label>
+                        <input type="number" id="sched-ga-pop" value="30" min="10">
+                    </div>
+                    <div class="param-group">
+                        <label class="param-label">Générations</label>
+                        <input type="number" id="sched-ga-gen" value="100" min="10">
+                    </div>
+                    <div class="param-group">
+                        <label class="param-label">Croisement</label>
+                        <select id="sched-ga-cross">
+                            <option value="one_point">1 Point</option>
+                            <option value="two_points">2 Points</option>
+                            <option value="uniform">Uniforme</option>
+                        </select>
+                    </div>
+                    <button class="btn" onclick="runSchedulingGA()">Exécuter</button>
+                    <button class="btn btn-secondary" onclick="showCode('sched-ga')">Voir le Code</button>
+                    <div class="loading" id="sched-ga-loading">Calcul en cours...</div>
+                    <div class="results" id="sched-ga-results"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL -->
+    <div id="codeModal" class="modal" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">Code Source</h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        // === DONNÉES ===
+        const TSP_MATRIX = [
+            [0, 2, 2, 7, 15, 2, 5, 7, 6, 5],
+            [2, 0, 10, 4, 7, 3, 7, 15, 8, 2],
+            [2, 10, 0, 1, 4, 3, 3, 4, 2, 3],
+            [7, 4, 1, 0, 2, 15, 7, 7, 5, 4],
+            [7, 10, 4, 2, 0, 7, 3, 2, 2, 7],
+            [2, 3, 3, 7, 7, 0, 1, 7, 2, 10],
+            [5, 7, 3, 7, 3, 1, 0, 2, 1, 3],
+            [7, 7, 4, 7, 2, 7, 2, 0, 1, 10],
+            [6, 8, 2, 5, 2, 2, 1, 1, 0, 15],
+            [5, 2, 3, 4, 7, 10, 3, 10, 15, 0]
+        ];
+
+        const PROCESSING_TIMES = [2, 5, 7, 3, 4, 6, 8, 9, 1, 5];
+
+        // === UTILITAIRES ===
+        function calculateTSPDistance(path, matrix) {
+            let dist = 0;
+            for (let i = 0; i < path.length - 1; i++) {
+                dist += matrix[path[i]][path[i + 1]];
+            }
+            dist += matrix[path[path.length - 1]][path[0]];
+            return dist;
+        }
+
+        function shuffle(arr) {
+            const a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        function showLoading(id) {
+            document.getElementById(id).classList.add('show');
+        }
+
+        function hideLoading(id) {
+            document.getElementById(id).classList.remove('show');
+        }
+
+        function showResults(id, html) {
+            const el = document.getElementById(id);
+            el.innerHTML = html;
+            el.classList.add('show');
+        }
+
+        // === TSP TABU ===
+        function runTSPTabu() {
+            const iter = parseInt(document.getElementById('tsp-tabu-iter').value);
+            const size = parseInt(document.getElementById('tsp-tabu-size').value);
+            showLoading('tsp-tabu-loading');
+            const start = performance.now();
+            const { path, distance } = tspTabuSearch(TSP_MATRIX, iter, size);
+            const time = (performance.now() - start).toFixed(2);
+            hideLoading('tsp-tabu-loading');
+            showResults('tsp-tabu-results', `
+                <div class="result-title">Résultats</div>
+                <div class="result-item">Chemin : <span class="result-value">${path.join(' → ')}</span></div>
+                <div class="result-item">Distance : <span class="result-value">${distance}</span></div>
+                <div class="result-item">Temps : <span class="result-value">${time} ms</span></div>
+            `);
+        }
+
+        function tspTabuSearch(matrix, iterations, tabuSize) {
+            const n = matrix.length;
+            let current = shuffle([...Array(n).keys()]);
+            let best = [...current];
+            let bestDist = calculateTSPDistance(best, matrix);
+            const tabu = new Set();
+
+            for (let i = 0; i < iterations; i++) {
+                let bestNeighbor = null;
+                let bestNeighborDist = Infinity;
+
+                for (let a = 0; a < n - 1; a++) {
+                    for (let b = a + 1; b < n; b++) {
+                        const neighbor = [...current];
+                        [neighbor[a], neighbor[b]] = [neighbor[b], neighbor[a]];
+                        const key = neighbor.join(',');
+                        if (tabu.has(key)) continue;
+                        const dist = calculateTSPDistance(neighbor, matrix);
+                        if (dist < bestNeighborDist) {
+                            bestNeighbor = neighbor;
+                            bestNeighborDist = dist;
+                        }
+                    }
+                }
+
+                if (!bestNeighbor) break;
+                current = bestNeighbor;
+                const key = current.join(',');
+                tabu.add(key);
+                if (tabu.size > tabuSize) {
+                    const first = [...tabu][0];
+                    tabu.delete(first);
+                }
+                if (bestNeighborDist < bestDist) {
+                    best = [...current];
+                    bestDist = bestNeighborDist;
+                }
+            }
+            return { path: best, distance: bestDist };
+        }
+
+        // === TSP SA ===
+        function runTSPSimulatedAnnealing() {
+            const t0 = parseFloat(document.getElementById('tsp-sa-temp-init').value);
+            const alpha = parseFloat(document.getElementById('tsp-sa-cooling').value);
+            const iter = parseInt(document.getElementById('tsp-sa-iter').value);
+            showLoading('tsp-sa-loading');
+            const start = performance.now();
+            const { path, distance } = tspSimulatedAnnealing(TSP_MATRIX, t0, alpha, iter);
+            const time = (performance.now() - start).toFixed(2);
+            hideLoading('tsp-sa-loading');
+            showResults('tsp-sa-results', `
+                <div class="result-title">Résultats</div>
+                <div class="result-item">Chemin : <span class="result-value">${path.join(' → ')}</span></div>
+                <div class="result-item">Distance : <span class="result-value">${distance}</span></div>
+                <div class="result-item">Temps : <span class="result-value">${time} ms</span></div>
+            `);
+        }
+
+        function tspSimulatedAnnealing(matrix, t0, alpha, iterPerTemp) {
+            const n = matrix.length;
+            let current = shuffle([...Array(n).keys()]);
+            let best = [...current];
+            let bestDist = calculateTSPDistance(current, matrix);
+            let temp = t0;
+
+            while (temp > 0.1) {
+                for (let i = 0; i < iterPerTemp; i++) {
+                    const a = Math.floor(Math.random() * n), b = Math.floor(Math.random() * n);
+                    const neighbor = [...current];
+                    [neighbor[a], neighbor[b]] = [neighbor[b], neighbor[a]];
+                    const dist = calculateTSPDistance(neighbor, matrix);
+                    const delta = dist - calculateTSPDistance(current, matrix);
+                    if (delta < 0 || Math.random() < Math.exp(-delta / temp)) {
+                        current = neighbor;
+                        if (dist < bestDist) {
+                            best = [...current];
+                            bestDist = dist;
+                        }
+                    }
+                }
+                temp *= alpha;
+            }
+            return { path: best, distance: bestDist };
+        }
+
+        // === TSP GA ===
+        function runTSPGenetic() {
+            const pop = parseInt(document.getElementById('tsp-ga-pop').value);
+            const gen = parseInt(document.getElementById('tsp-ga-gen').value);
+            const mut = parseFloat(document.getElementById('tsp-ga-mut').value);
+            const cross = document.getElementById('tsp-ga-cross').value;
+            showLoading('tsp-ga-loading');
+            const start = performance.now();
+            const { path, distance } = tspGeneticAlgorithm(TSP_MATRIX, pop, gen, mut, cross);
+            const time = (performance.now() - start).toFixed(2);
+            hideLoading('tsp-ga-loading');
+            showResults('tsp-ga-results', `
+                <div class="result-title">Résultats</div>
+                <div class="result-item">Chemin : <span class="result-value">${path.join(' → ')}</span></div>
+                <div class="result-item">Distance : <span class="result-value">${distance}</span></div>
+                <div class="result-item">Temps : <span class="result-value">${time} ms</span></div>
+            `);
+        }
+
+        function tspGeneticAlgorithm(matrix, popSize, generations, mutationRate, crossoverType) {
+            const n = matrix.length;
+            let population = Array.from({length: popSize}, () => shuffle([...Array(n).keys()]));
+
+            for (let g = 0; g < generations; g++) {
+                const fitness = population.map(p => 1 / (calculateTSPDistance(p, matrix) + 1));
+                const newPop = [];
+
+                for (let i = 0; i < popSize; i++) {
+                    const p1 = tournament(population, fitness, 3);
+                    const p2 = tournament(population, fitness, 3);
+                    let child = crossover(p1, p2, crossoverType);
+                    if (Math.random() < mutationRate) child = mutate(child);
+                    newPop.push(child);
+                }
+                population = newPop;
+            }
+
+            const best = population.reduce((a, b) => 
+                calculateTSPDistance(a, matrix) < calculateTSPDistance(b, matrix) ? a : b
+            );
+            return { path: best, distance: calculateTSPDistance(best, matrix) };
+        }
+
+        function tournament(pop, fit, size) {
+            let best = null, bestFit = -1;
+            for (let i = 0; i < size; i++) {
+                const idx = Math.floor(Math.random() * pop.length);
+                if (fit[idx] > bestFit) {
+                    bestFit = fit[idx];
+                    best = pop[idx];
+                }
+            }
+            return [...best];
+        }
+
+        function crossover(p1, p2, type) {
+            const n = p1.length;
+            if (type === '1point') {
+                const pt = Math.floor(Math.random() * n);
+                const child = p1.slice(0, pt);
+                for (const g of p2) if (!child.includes(g)) child.push(g);
+                return child;
+            } else if (type === '2points') {
+                let [a, b] = [Math.floor(Math.random() * n), Math.floor(Math.random() * n)];
+                if (a > b) [a, b] = [b, a];
+                const child = new Array(n).fill(-1);
+                for (let i = a; i < b; i++) child[i] = p1[i];
+                let j = 0;
+                for (let i = 0; i < n; i++) {
+                    if (child[i] === -1) {
+                        while (child.includes(p2[j])) j++;
+                        child[i] = p2[j++];
+                    }
+                }
+                return child;
+            } else {
+                const child = [], used = new Set();
+                for (let i = 0; i < n; i++) {
+                    const g = Math.random() < 0.5 ? p1[i] : p2[i];
+                    if (!used.has(g)) {
+                        child.push(g);
+                        used.add(g);
+                    }
+                }
+                for (const g of p1) {
+                    if (!used.has(g)) child.push(g);
+                }
+                return child;
+            }
+        }
+
+        function mutate(ind) {
+            const m = [...ind];
+            const [i, j] = [Math.floor(Math.random() * m.length), Math.floor(Math.random() * m.length)];
+            [m[i], m[j]] = [m[j], m[i]];
+            return m;
+        }
+
+        // === ORDONNANCEMENT ===
+        function runSchedulingTabu() {
+            const m = parseInt(document.getElementById('sched-tabu-machines').value);
+            const iter = parseInt(document.getElementById('sched-tabu-iter').value);
+            const size = parseInt(document.getElementById('sched-tabu-size').value);
+            showLoading('sched-tabu-loading');
+            const start = performance.now();
+            const { schedule, makespan } = schedulingTabuSearch(PROCESSING_TIMES, m, iter, size);
+            const time = (performance.now() - start).toFixed(2);
+            hideLoading('sched-tabu-loading');
+            showResults('sched-tabu-results', `
+                <div class="result-title">Résultats</div>
+                <div class="result-item">Makespan : <span class="result-value">${makespan}</span></div>
+                <div class="result-item">Répartition : <span class="result-value">${formatSchedule(schedule)}</span></div>
+                <div class="result-item">Temps : <span class="result-value">${time} ms</span></div>
+            `);
+        }
+
+        function schedulingTabuSearch(tasks, machines, iter, tabuSize) {
+            let current = createRandomSchedule(tasks.length, machines);
+            let best = [...current];
+            let bestMk = calculateMakespan(best, tasks, machines);
+            const tabu = new Set();
+
+            for (let i = 0; i < iter; i++) {
+                const neighbors = generateNeighbors(current, machines);
+                const valid = neighbors.filter(n => !tabu.has(n.join(',')));
+                if (valid.length === 0) break;
+                const next = valid.reduce((a, b) => 
+                    calculateMakespan(a, tasks, machines) < calculateMakespan(b, tasks, machines) ? a : b
+                );
+                current = next;
+                tabu.add(next.join(','));
+                if (tabu.size > tabuSize) {
+                    const first = [...tabu][0];
+                    tabu.delete(first);
+                }
+                const mk = calculateMakespan(current, tasks, machines);
+                if (mk < bestMk) {
+                    best = [...current];
+                    bestMk = mk;
+                }
+            }
+            return { schedule: best, makespan: bestMk };
+        }
+
+        function runSchedulingSA() {
+            const m = parseInt(document.getElementById('sched-sa-machines').value);
+            const t0 = parseFloat(document.getElementById('sched-sa-temp').value);
+            const alpha = parseFloat(document.getElementById('sched-sa-cooling').value);
+            showLoading('sched-sa-loading');
+            const start = performance.now();
+            const { schedule, makespan } = schedulingSimulatedAnnealing(PROCESSING_TIMES, m, t0, alpha);
+            const time = (performance.now() - start).toFixed(2);
+            hideLoading('sched-sa-loading');
+            showResults('sched-sa-results', `
+                <div class="result-title">Résultats</div>
+                <div class="result-item">Makespan : <span class="result-value">${makespan}</span></div>
+                <div class="result-item">Répartition : <span class="result-value">${formatSchedule(schedule)}</span></div>
+                <div class="result-item">Temps : <span class="result-value">${time} ms</span></div>
+            `);
+        }
+
+        function schedulingSimulatedAnnealing(tasks, machines, t0, alpha) {
+            let current = createRandomSchedule(tasks.length, machines);
+            let best = [...current];
+            let bestMk = calculateMakespan(best, tasks, machines);
+            let temp = t0;
+
+            while (temp > 0.1) {
+                for (let i = 0; i < 50; i++) {
+                    const idx = Math.floor(Math.random() * current.length);
+                    const neighbor = [...current];
+                    neighbor[idx] = Math.floor(Math.random() * machines);
+                    const mk = calculateMakespan(neighbor, tasks, machines);
+                    const delta = mk - calculateMakespan(current, tasks, machines);
+                    if (delta < 0 || Math.random() < Math.exp(-delta / temp)) {
+                        current = neighbor;
+                        if (mk < bestMk) {
+                            best = [...current];
+                            bestMk = mk;
+                        }
+                    }
+                }
+                temp *= alpha;
+            }
+            return { schedule: best, makespan: bestMk };
+        }
+
+        function runSchedulingGA() {
+            const m = parseInt(document.getElementById('sched-ga-machines').value);
+            const pop = parseInt(document.getElementById('sched-ga-pop').value);
+            const gen = parseInt(document.getElementById('sched-ga-gen').value);
+            const cross = document.getElementById('sched-ga-cross').value;
+            showLoading('sched-ga-loading');
+            const start = performance.now();
+            const { schedule, makespan } = schedulingGeneticAlgorithm(PROCESSING_TIMES, m, pop, gen, cross);
+            const time = (performance.now() - start).toFixed(2);
+            hideLoading('sched-ga-loading');
+            showResults('sched-ga-results', `
+                <div class="result-title">Résultats</div>
+                <div class="result-item">Makespan : <span class="result-value">${makespan}</span></div>
+                <div class="result-item">Répartition : <span class="result-value">${formatSchedule(schedule)}</span></div>
+                <div class="result-item">Temps : <span class="result-value">${time} ms</span></div>
+            `);
+        }
+
+        function schedulingGeneticAlgorithm(tasks, machines, popSize, generations, crossoverType) {
+            let population = Array.from({length: popSize}, () => createRandomSchedule(tasks.length, machines));
+
+            for (let g = 0; g < generations; g++) {
+                const fitness = population.map(p => 1 / (calculateMakespan(p, tasks, machines) + 1));
+                const newPop = [];
+
+                for (let i = 0; i < popSize; i++) {
+                    const p1 = tournament(population, fitness, 3);
+                    const p2 = tournament(population, fitness, 3);
+                    let child = schedulingCrossover(p1, p2, crossoverType);
+                    if (Math.random() < 0.1) child = schedulingMutate(child, machines);
+                    newPop.push(child);
+                }
+                population = newPop;
+            }
+
+            const best = population.reduce((a, b) => 
+                calculateMakespan(a, tasks, machines) < calculateMakespan(b, tasks, machines) ? a : b
+            );
+            return { schedule: best, makespan: calculateMakespan(best, tasks, machines) };
+        }
+
+        function schedulingCrossover(p1, p2, type) {
+            if (type === 'one_point') {
+                const pt = Math.floor(Math.random() * p1.length);
+                return [...p1.slice(0, pt), ...p2.slice(pt)];
+            } else if (type === 'two_points') {
+                let [a, b] = [Math.floor(Math.random() * p1.length), Math.floor(Math.random() * p1.length)];
+                if (a > b) [a, b] = [b, a];
+                const child = [...p1];
+                for (let i = a; i < b; i++) child[i] = p2[i];
+                return child;
+            } else {
+                return p1.map((g, i) => Math.random() < 0.5 ? g : p2[i]);
+            }
+        }
+
+        function schedulingMutate(ind, machines) {
+            const m = [...ind];
+            const i = Math.floor(Math.random() * m.length);
+            m[i] = Math.floor(Math.random() * machines);
+            return m;
+        }
+
+        function createRandomSchedule(n, m) {
+            return Array.from({length: n}, () => Math.floor(Math.random() * m));
+        }
+
+        function calculateMakespan(schedule, tasks, machines) {
+            const load = new Array(machines).fill(0);
+            for (let i = 0; i < schedule.length; i++) {
+                load[schedule[i]] += tasks[i];
+            }
+            return Math.max(...load);
+        }
+
+        function generateNeighbors(schedule, machines) {
+            const neigh = [];
+            for (let i = 0; i < schedule.length; i++) {
+                for (let m = 0; m < machines; m++) {
+                    if (m !== schedule[i]) {
+                        const n = [...schedule];
+                        n[i] = m;
+                        neigh.push(n);
+                    }
+                }
+            }
+            return neigh;
+        }
+
+        function formatSchedule(schedule) {
+            const m = Math.max(...schedule) + 1;
+            const machines = Array.from({length: m}, () => []);
+            schedule.forEach((mach, task) => machines[mach].push(`T${task}(${PROCESSING_TIMES[task]})`));
+            return machines.map((t, i) => `M${i+1}: [${t.join(', ')}]`).join(' | ');
+        }
+
+        // === MODAL ===
+        const CODE_SOURCES = {
+            'tsp-tabu': { title: 'Recherche Tabou - TSP', code: `def tabu_search(matrice, iterations, taille_tabu):
+    n = len(matrice)
+    current = list(range(n))
+    random.shuffle(current)
+    best = current[:]
+    best_dist = calculer_distance(current, matrice)
+    tabu = set()
+
+    for _ in range(iterations):
+        neighbors = []
+        for i in range(n-1):
+            for j in range(i+1, n):
+                neigh = current[:]
+                neigh[i], neigh[j] = neigh[j], neigh[i]
+                key = ','.join(map(str, neigh))
+                if key not in tabu:
+                    neighbors.append((neigh, calculer_distance(neigh, matrice)))
+        
+        if not neighbors: break
+        neighbors.sort(key=lambda x: x[1])
+        current, dist = neighbors[0]
+        key = ','.join(map(str, current))
+        tabu.add(key)
+        if len(tabu) > taille_tabu:
+            tabu.pop()
+        if dist < best_dist:
+            best, best_dist = current[:], dist
+
+    return best, best_dist` },
+            'tsp-sa': { title: 'Recuit Simulé - TSP', code: `def recuit_simule(matrice, t0, alpha, iter_temp):
+    n = len(matrice)
+    current = list(range(n))
+    random.shuffle(current)
+    best = current[:]
+    best_dist = calculer_distance(current, matrice)
+    t = t0
+
+    while t > 0.1:
+        for _ in range(iter_temp):
+            i, j = random.sample(range(n), 2)
+            neigh = current[:]
+            neigh[i], neigh[j] = neigh[j], neigh[i]
+            dist = calculer_distance(neigh, matrice)
+            delta = dist - calculer_distance(current, matrice)
+            if delta < 0 or random.random() < math.exp(-delta / t):
+                current = neigh
+                if dist < best_dist:
+                    best, best_dist = current[:], dist
+        t *= alpha
+    return best, best_dist` },
+            'tsp-ga': { title: 'Algorithme Génétique - TSP', code: `def ga_tsp(matrice, pop, gen, mut, cross):
+    n = len(matrice)
+    population = [random.sample(range(n), n) for _ in range(pop)]
+
+    for _ in range(gen):
+        fitness = [1 / (calculer_distance(p, matrice) + 1) for p in population]
+        new_pop = []
+        for _ in range(pop):
+            p1 = tournoi(population, fitness)
+            p2 = tournoi(population, fitness)
+            child = croisement(p1, p2, cross)
+            if random.random() < mut:
+                child = mutation(child)
+            new_pop.append(child)
+        population = new_pop
+
+    best = min(population, key=lambda p: calculer_distance(p, matrice))
+    return best, calculer_distance(best, matrice)` },
+            'sched-tabu': { title: 'Recherche Tabou - Ordonnancement', code: `def tabu_ordonnancement(taches, m, iter, taille):
+    current = [random.randint(0, m-1) for _ in range(len(taches))]
+    best = current[:]
+    best_mk = makespan(best, taches, m)
+    tabu = set()
+
+    for _ in range(iter):
+        voisins = [(i, nm) for i in range(len(taches)) for nm in range(m) if nm != current[i]]
+        valides = [v for v in voisins if (v[0], v[1]) not in tabu]
+        if not valides: break
+        meilleur = min(valides, key=lambda v: makespan_voisin(current, v, taches, m))
+        i, nm = meilleur
+        current[i] = nm
+        tabu.add((i, nm))
+        if len(tabu) > taille: tabu.pop()
+        mk = makespan(current, taches, m)
+        if mk < best_mk:
+            best, best_mk = current[:], mk
+    return best, best_mk` },
+            'sched-sa': { title: 'Recuit Simulé - Ordonnancement', code: `def sa_ordonnancement(taches, m, t0, alpha):
+    current = [random.randint(0, m-1) for _ in range(len(taches))]
+    best = current[:]
+    best_mk = makespan(best, taches, m)
+    t = t0
+
+    while t > 0.1:
+        for _ in range(50):
+            i = random.randint(0, len(taches)-1)
+            neigh = current[:]
+            neigh[i] = random.randint(0, m-1)
+            mk = makespan(neigh, taches, m)
+            delta = mk - makespan(current, taches, m)
+            if delta < 0 or random.random() < math.exp(-delta / t):
+                current = neigh
+                if mk < best_mk:
+                    best, best_mk = current[:], mk
+        t *= alpha
+    return best, best_mk` },
+            'sched-ga': { title: 'Algorithme Génétique - Ordonnancement', code: `def ga_ordonnancement(taches, m, pop, gen):
+    population = [[random.randint(0, m-1) for _ in range(len(taches))] for _ in range(pop)]
+
+    for _ in range(gen):
+        fitness = [1 / (makespan(p, taches, m) + 1) for p in population]
+        new_pop = []
+        for _ in range(pop):
+            p1 = tournoi(population, fitness)
+            p2 = tournoi(population, fitness)
+            child = croisement_ordo(p1, p2)
+            if random.random() < 0.1:
+                child = mutation_ordo(child, m)
+            new_pop.append(child)
+        population = new_pop
+
+    best = min(population, key=lambda p: makespan(p, taches, m))
+    return best, makespan(best, taches, m)` }
+        };
+
+        function showCode(key) {
+            const data = CODE_SOURCES[key];
+            document.getElementById('modalTitle').textContent = data.title;
+            document.getElementById('modalBody').innerHTML = `<div class="code-block"><pre>${data.code}</pre></div>`;
+            document.getElementById('codeModal').classList.add('show');
+        }
+
+        function closeModal(e) {
+            if (!e || e.target.id === 'codeModal') {
+                document.getElementById('codeModal').classList.remove('show');
+            }
+        }
+    </script>
+</body>
+</html>

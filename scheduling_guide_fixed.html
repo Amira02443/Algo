@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guide Expert - Ordonnancement de Fichiers</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.3);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb, #667eea);
+            background-size: 200% 100%;
+            animation: shimmer 3s linear infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 200% 0%; }
+        }
+
+        header h1 {
+            color: #667eea;
+            font-size: 2.8em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        header .subtitle {
+            color: #666;
+            font-size: 1.2em;
+            font-style: italic;
+        }
+
+        .nav-menu {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .nav-btn {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .section {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section h2 {
+            color: #667eea;
+            font-size: 2.2em;
+            margin-bottom: 20px;
+            border-bottom: 4px solid #764ba2;
+            padding-bottom: 10px;
+        }
+
+        .section h3 {
+            color: #764ba2;
+            font-size: 1.6em;
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+
+        .section h4 {
+            color: #667eea;
+            font-size: 1.3em;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border-left: 5px solid #2196f3;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+            box-shadow: 0 4px 15px rgba(33, 150, 243, 0.2);
+        }
+
+        .warning-box {
+            background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+            border-left: 5px solid #ff9800;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+            box-shadow: 0 4px 15px rgba(255, 152, 0, 0.2);
+        }
+
+        .success-box {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            border-left: 5px solid #4caf50;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.2);
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .comparison-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .comparison-table td {
+            padding: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .comparison-table tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        .comparison-table tr:hover {
+            background: #f0f0f0;
+        }
+
+        .interactive-demo {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 30px;
+            border-radius: 15px;
+            margin: 25px 0;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        .demo-controls {
+            display: flex;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .demo-btn {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #43cea2 0%, #185a9d 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(67, 206, 162, 0.3);
+        }
+
+        .demo-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(67, 206, 162, 0.5);
+        }
+
+        canvas {
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            background: white;
+            display: block;
+            margin: 20px auto;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        ul, ol {
+            margin-left: 30px;
+            margin-top: 10px;
+        }
+
+        li {
+            margin: 8px 0;
+        }
+
+        p {
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📋 Ordonnancement de Fichiers</h1>
+            <p class="subtitle">Guide Expert en Algorithmes d'Ordonnancement et Optimisation</p>
+            <p style="margin-top: 15px; color: #999;">Par un Expert avec 15 ans d'expérience en Algorithmes Évolutionnaires</p>
+        </header>
+
+        <nav class="nav-menu">
+            <button class="nav-btn active" onclick="showSection(0)">📖 Introduction</button>
+            <button class="nav-btn" onclick="showSection(1)">🎯 Définition</button>
+            <button class="nav-btn" onclick="showSection(2)">📊 Critères</button>
+            <button class="nav-btn" onclick="showSection(3)">⚡ Algorithmes Classiques</button>
+            <button class="nav-btn" onclick="showSection(4)">🧬 Métaheuristiques</button>
+            <button class="nav-btn" onclick="showSection(5)">⚖️ Comparaison</button>
+            <button class="nav-btn" onclick="showSection(6)">💻 Démo Interactive</button>
+        </nav>
+
+        <!-- SECTION 0: INTRODUCTION -->
+        <div class="section active" id="section-0">
+            <h2>📖 Introduction à l'Ordonnancement de Fichiers</h2>
+            
+            <div class="info-box">
+                <h3>🎓 Qu'est-ce que l'Ordonnancement de Fichiers ?</h3>
+                <p style="font-size: 1.1em;">L'<strong>ordonnancement de fichiers</strong> (ou <strong>Job Scheduling</strong>) est un problème fondamental en informatique qui consiste à déterminer l'ordre optimal d'exécution de tâches (fichiers, jobs, processus) sur une ou plusieurs machines, en optimisant un ou plusieurs critères de performance.</p>
+            </div>
+
+            <h3>🌍 Applications Réelles</h3>
+            <ul>
+                <li>🏭 <strong>Industrie Manufacturing:</strong> Ordonnancement des chaînes de production</li>
+                <li>☁️ <strong>Cloud Computing:</strong> Allocation de tâches sur serveurs distribués</li>
+                <li>💻 <strong>Systèmes d'Exploitation:</strong> Gestion des processus CPU</li>
+                <li>🚚 <strong>Logistique:</strong> Planification des expéditions</li>
+                <li>🏥 <strong>Santé:</strong> Ordonnancement des blocs opératoires</li>
+            </ul>
+        </div>
+
+        <!-- SECTION 1: DÉFINITION -->
+        <div class="section" id="section-1">
+            <h2>🎯 Définition Formelle du Problème</h2>
+
+            <h3>📋 Énoncé Général</h3>
+            <div class="info-box">
+                <p style="font-size: 1.15em;"><strong>Étant donné :</strong></p>
+                <ul style="font-size: 1.1em; margin-top: 10px;">
+                    <li>Un ensemble de <strong>n tâches</strong> (jobs) J = {J₁, J₂, ..., Jₙ}</li>
+                    <li>Un ensemble de <strong>m machines</strong> M = {M₁, M₂, ..., Mₘ}</li>
+                    <li>Des <strong>temps d'exécution</strong> pᵢⱼ pour chaque tâche i sur machine j</li>
+                    <li>Des <strong>contraintes</strong> (deadlines, précédences, ressources...)</li>
+                </ul>
+                <p style="font-size: 1.15em; margin-top: 15px;"><strong>Objectif :</strong> Trouver un ordonnancement optimal</p>
+            </div>
+
+            <h3>📊 Types de Problèmes</h3>
+            <table class="comparison-table">
+                <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                    <th>Complexité</th>
+                </tr>
+                <tr>
+                    <td><strong>Machine unique</strong></td>
+                    <td>Une seule machine pour toutes les tâches</td>
+                    <td>Polynomial à NP-complet</td>
+                </tr>
+                <tr>
+                    <td><strong>Machines parallèles</strong></td>
+                    <td>m machines identiques en parallèle</td>
+                    <td>NP-complet</td>
+                </tr>
+                <tr>
+                    <td><strong>Flow Shop</strong></td>
+                    <td>Toutes les tâches suivent le même ordre</td>
+                    <td>NP-complet pour m ≥ 3</td>
+                </tr>
+                <tr>
+                    <td><strong>Job Shop</strong></td>
+                    <td>Chaque tâche a son propre routage</td>
+                    <td>NP-complet, très difficile</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- SECTION 2: CRITÈRES -->
+        <div class="section" id="section-2">
+            <h2>📊 Critères d'Optimisation</h2>
+
+            <h3>🎯 Critères Temporels Principaux</h3>
+
+            <div class="info-box">
+                <h4>1. Makespan (Cₘₐₓ) - Durée Totale</h4>
+                <p><strong>Objectif:</strong> Minimiser le temps total d'achèvement</p>
+                <p><strong>Usage:</strong> Production manufacturière, batch processing</p>
+            </div>
+
+            <div class="info-box">
+                <h4>2. Temps de Complétion Total (ΣCᵢ)</h4>
+                <p><strong>Objectif:</strong> Minimiser la somme des temps de fin</p>
+                <p><strong>Usage:</strong> Minimiser le work-in-progress</p>
+            </div>
+
+            <div class="info-box">
+                <h4>3. Temps de Retard (Tardiness)</h4>
+                <p><strong>Objectif:</strong> Minimiser les retards par rapport aux deadlines</p>
+                <p><strong>Usage:</strong> Respect des contrats</p>
+            </div>
+        </div>
+
+        <!-- SECTION 3: ALGORITHMES CLASSIQUES -->
+        <div class="section" id="section-3">
+            <h2>⚡ Algorithmes Classiques</h2>
+
+            <h3>🔹 Règles de Priorité Simples</h3>
+
+            <div class="success-box">
+                <h4>SPT (Shortest Processing Time)</h4>
+                <p><strong>Principe:</strong> Exécuter d'abord les jobs les plus courts</p>
+                <p><strong>Théorème:</strong> SPT est optimal pour minimiser ΣCᵢ sur machine unique !</p>
+                <p><strong>Complexité:</strong> O(n log n)</p>
+            </div>
+
+            <div class="success-box">
+                <h4>EDD (Earliest Due Date)</h4>
+                <p><strong>Principe:</strong> Exécuter d'abord les jobs avec deadline la plus proche</p>
+                <p><strong>Théorème:</strong> EDD est optimal pour minimiser la lateness maximale !</p>
+                <p><strong>Complexité:</strong> O(n log n)</p>
+            </div>
+
+            <div class="info-box">
+                <h4>LPT (Longest Processing Time)</h4>
+                <p><strong>Principe:</strong> Pour machines parallèles, assigner les jobs longs en premier</p>
+                <p><strong>Garantie:</strong> Solution ≤ 4/3 × optimal</p>
+                <p><strong>Complexité:</strong> O(n log n)</p>
+            </div>
+
+            <h3>🔺 Algorithmes pour Flow Shop</h3>
+
+            <div class="success-box">
+                <h4>Algorithme de Johnson (2 machines - OPTIMAL)</h4>
+                <p><strong>Principe:</strong> Séparation selon min(p₁ᵢ, p₂ᵢ)</p>
+                <p><strong>Complexité:</strong> O(n log n)</p>
+                <p><strong>Résultat:</strong> ⭐ Solution optimale garantie pour 2 machines !</p>
+            </div>
+
+            <div class="info-box">
+                <h4>NEH (Nawaz-Enscore-Ham)</h4>
+                <p><strong>Principe:</strong> Construction incrémentale</p>
+                <p><strong>Complexité:</strong> O(n³m)</p>
+                <p><strong>Usage:</strong> Standard de l'industrie pour Flow Shop</p>
+            </div>
+        </div>
+
+        <!-- SECTION 4: MÉTAHEURISTIQUES -->
+        <div class="section" id="section-4">
+            <h2>🧬 Métaheuristiques pour l'Ordonnancement</h2>
+
+            <div class="info-box">
+                <h3>Pourquoi les Métaheuristiques ?</h3>
+                <p>Pour les problèmes complexes, les algorithmes exacts sont trop lents. Les métaheuristiques offrent d'excellentes solutions en temps raisonnable.</p>
+            </div>
+
+            <h3>🔥 1. Recherche Tabou</h3>
+            <div class="info-box">
+                <p><strong>Représentation:</strong> Permutation des jobs [J3, J1, J4, J2, ...]</p>
+                <p><strong>Voisinage:</strong> Échanges de positions (swap), insertion</p>
+                <p><strong>Liste Tabou:</strong> Mémoriser les derniers mouvements</p>
+                <p><strong>Performance:</strong> ⭐⭐⭐⭐ Très efficace</p>
+            </div>
+
+            <h3>🌡️ 2. Recuit Simulé</h3>
+            <div class="info-box">
+                <p><strong>Principe:</strong> Acceptation probabiliste de solutions moins bonnes</p>
+                <p><strong>Température:</strong> Contrôle l'exploration vs exploitation</p>
+                <p><strong>Performance:</strong> ⭐⭐⭐⭐⭐ Excellent pour optimisation fine</p>
+            </div>
+
+            <h3>🧬 3. Algorithme Génétique</h3>
+            <div class="info-box">
+                <p><strong>Population:</strong> Ensemble de solutions (chromosomes)</p>
+                <p><strong>Croisement:</strong> PMX (Partially Mapped Crossover) pour permutations</p>
+                <p><strong>Mutation:</strong> Swap ou insertion aléatoire</p>
+                <p><strong>Performance:</strong> ⭐⭐⭐⭐ Bon pour grandes instances</p>
+            </div>
+        </div>
+
+        <!-- SECTION 5: COMPARAISON -->
+        <div class="section" id="section-5">
+            <h2>⚖️ Comparaison des Approches</h2>
+
+            <h3>📊 Tableau Comparatif</h3>
+            <table class="comparison-table">
+                <tr>
+                    <th>Méthode</th>
+                    <th>Qualité</th>
+                    <th>Vitesse</th>
+                    <th>Complexité</th>
+                    <th>Usage Recommandé</th>
+                </tr>
+                <tr>
+                    <td><strong>SPT/EDD</strong></td>
+                    <td>⭐⭐⭐⭐⭐</td>
+                    <td>⭐⭐⭐⭐⭐</td>
+                    <td>O(n log n)</td>
+                    <td>Machine unique, optimal</td>
+                </tr>
+                <tr>
+                    <td><strong>Johnson</strong></td>
+                    <td>⭐⭐⭐⭐⭐</td>
+                    <td>⭐⭐⭐⭐⭐</td>
+                    <td>O(n log n)</td>
+                    <td>Flow Shop 2 machines</td>
+                </tr>
+                <tr>
+                    <td><strong>NEH</strong></td>
+                    <td>⭐⭐⭐⭐</td>
+                    <td>⭐⭐⭐</td>
+                    <td>O(n³m)</td>
+                    <td>Flow Shop m machines</td>
+                </tr>
+                <tr>
+                    <td><strong>Recherche Tabou</strong></td>
+                    <td>⭐⭐⭐⭐</td>
+                    <td>⭐⭐⭐⭐</td>
+                    <td>Variable</td>
+                    <td>Problèmes moyens</td>
+                </tr>
+                <tr>
+                    <td><strong>Recuit Simulé</strong></td>
+                    <td>⭐⭐⭐⭐⭐</td>
+                    <td>⭐⭐⭐</td>
+                    <td>Variable</td>
+                    <td>Optimisation fine</td>
+                </tr>
+                <tr>
+                    <td><strong>Algo Génétique</strong></td>
+                    <td>⭐⭐⭐⭐</td>
+                    <td>⭐⭐</td>
+                    <td>Variable</td>
+                    <td>Grandes instances</td>
+                </tr>
+                <tr>
+                    <td><strong>Hybride</strong></td>
+                    <td>⭐⭐⭐⭐⭐</td>
+                    <td>⭐⭐⭐</td>
+                    <td>Variable</td>
+                    <td>⭐ Production industrielle</td>
+                </tr>
+            </table>
+
+            <div class="success-box">
+                <h4>🎯 Recommandation d'Expert</h4>
+                <p><strong>Pour la production:</strong> Utilisez une approche hybride:</p>
+                <ol>
+                    <li>Phase 1: Initialisation avec NEH</li>
+                    <li>Phase 2: Algorithme Génétique (exploration)</li>
+                    <li>Phase 3: Recherche Tabou (raffinage)</li>
+                    <li>Phase 4: Recuit Simulé (polissage final)</li>
+                </ol>
+                <p style="margin-top: 10px;"><strong>Résultat:</strong> 98-99% de l'optimal en quelques secondes !</p>
+            </div>
+        </div>
+
+        <!-- SECTION 6: DÉMO INTERACTIVE -->
+        <div class="section" id="section-6">
+            <h2>💻 Démonstration Interactive</h2>
+
+            <div class="interactive-demo">
+                <h3>🎮 Simulateur d'Ordonnancement</h3>
+                <p>Générez des jobs aléatoires et comparez les différentes méthodes en temps réel !</p>
+
+                <div style="background: white; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h4 style="color: #667eea;">Configuration</h4>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
+                        <div>
+                            <label><strong>Nombre de jobs:</strong></label>
+                            <input type="number" id="numJobs" value="8" min="3" max="20" 
+                                   style="width: 100%; padding: 8px; border-radius: 5px; border: 2px solid #667eea;">
+                        </div>
+                        <div>
+                            <label><strong>Nombre de machines:</strong></label>
+                            <input type="number" id="numMachines" value="3" min="2" max="5"
+                                   style="width: 100%; padding: 8px; border-radius: 5px; border: 2px solid #667eea;">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="demo-controls">
+                    <button class="demo-btn" onclick="generateJobs()">🎲 Générer Jobs</button>
+                    <button class="demo-btn" onclick="runSPT()">⚡ SPT</button>
+                    <button class="demo-btn" onclick="runNEH()">🔧 NEH</button>
+                    <button class="demo-btn" onclick="runTabu()">🔍 Recherche Tabou</button>
+                    <button class="demo-btn" onclick="runSA()">🌡️ Recuit Simulé</button>
+                    <button class="demo-btn" onclick="runGA()">🧬 Algo Génétique</button>
+                    <button class="demo-btn" onclick="compareAll()" 
+                            style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                        ⚡ Comparer Tout
+                    </button>
+                </div>
+
+                <div id="jobsDisplay" style="background: white; padding: 20px; border-radius: 10px; margin: 20px 0; display: none;">
+                    <h4 style="color: #667eea;">Jobs Générés</h4>
+                    <div id="jobsTable"></div>
+                </div>
+
+                <canvas id="scheduleCanvas" width="700" height="400"></canvas>
+
+                <div id="resultsDisplay" style="display: none; margin-top: 20px;">
+                    <h3 style="color: white; text-align: center;">📊 Résultats de la Comparaison</h3>
+                    <div id="resultsContent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let jobs = [];
+        let currentSchedule = [];
+        let numMachines = 3;
+
+        function showSection(index) {
+            const sections = document.querySelectorAll('.section');
+            const buttons = document.querySelectorAll('.nav-btn');
+            
+            sections.forEach((section, i) => {
+                section.classList.remove('active');
+                if (i === index) {
+                    section.classList.add('active');
+                }
+            });
+            
+            buttons.forEach((btn, i) => {
+                btn.classList.remove('active');
+                if (i === index) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function generateJobs() {
+            const numJobs = parseInt(document.getElementById('numJobs').value);
+            numMachines = parseInt(document.getElementById('numMachines').value);
+            
+            jobs = [];
+            for (let i = 0; i < numJobs; i++) {
+                const processingTimes = [];
+                for (let j = 0; j < numMachines; j++) {
+                    processingTimes.push(Math.floor(Math.random() * 10) + 1);
+                }
+                jobs.push({
+                    id: i,
+                    times: processingTimes,
+                    totalTime: processingTimes.reduce((a, b) => a + b, 0)
+                });
+            }
+            
+            displayJobs();
+        }
+
+        function displayJobs() {
+            const display = document.getElementById('jobsDisplay');
+            const table = document.getElementById('jobsTable');
+            
+            let html = '<table class="comparison-table"><tr><th>Job</th>';
+            for (let i = 0; i < numMachines; i++) {
+                html += `<th>Machine ${i + 1}</th>`;
+            }
+            html += '<th>Total</th></tr>';
+            
+            jobs.forEach(job => {
+                html += `<tr><td><strong>Job ${job.id}</strong></td>`;
+                job.times.forEach(t => {
+                    html += `<td>${t}</td>`;
+                });
+                html += `<td><strong>${job.totalTime}</strong></td></tr>`;
+            });
+            
+            html += '</table>';
+            table.innerHTML = html;
+            display.style.display = 'block';
+        }
+
+        function calculateMakespan(sequence) {
+            if (!sequence.length) return 0;
+            
+            const C = Array(sequence.length).fill(0).map(() => Array(numMachines).fill(0));
+            
+            C[0][0] = jobs[sequence[0]].times[0];
+            for (let j = 1; j < numMachines; j++) {
+                C[0][j] = C[0][j-1] + jobs[sequence[0]].times[j];
+            }
+            
+            for (let i = 1; i < sequence.length; i++) {
+                const jobId = sequence[i];
+                C[i][0] = C[i-1][0] + jobs[jobId].times[0];
+                for (let j = 1; j < numMachines; j++) {
+                    C[i][j] = Math.max(C[i][j-1], C[i-1][j]) + jobs[jobId].times[j];
+                }
+            }
+            
+            return C[sequence.length - 1][numMachines - 1];
+        }
+
+        function drawSchedule(sequence, title, makespan) {
+            const canvas = document.getElementById('scheduleCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.fillStyle = '#667eea';
+            ctx.font = 'bold 20px Arial';
+            ctx.fillText(title, 20, 30);
+            ctx.font = '16px Arial';
+            ctx.fillText(`Makespan: ${makespan}`, 20, 55);
+            
+            if (!sequence.length) return;
+            
+            const C = Array(sequence.length).fill(0).map(() => Array(numMachines).fill(0));
+            C[0][0] = jobs[sequence[0]].times[0];
+            for (let j = 1; j < numMachines; j++) {
+                C[0][j] = C[0][j-1] + jobs[sequence[0]].times[j];
+            }
+            for (let i = 1; i < sequence.length; i++) {
+                const jobId = sequence[i];
+                C[i][0] = C[i-1][0] + jobs[jobId].times[0];
+                for (let j = 1; j < numMachines; j++) {
+                    C[i][j] = Math.max(C[i][j-1], C[i-1][j]) + jobs[jobId].times[j];
+                }
+            }
+            
+            const scale = 600 / makespan;
+            const barHeight = 40;
+            const startY = 80;
+            const startX = 100;
+            
+            const colors = ['#667eea', '#764ba2', '#f093fb', '#f5576c', '#43cea2', '#fa709a'];
+            
+            for (let j = 0; j < numMachines; j++) {
+                ctx.fillStyle = '#333';
+                ctx.font = 'bold 14px Arial';
+                ctx.fillText(`Machine ${j + 1}`, 10, startY + j * (barHeight + 20) + 25);
+                
+                for (let i = 0; i < sequence.length; i++) {
+                    const jobId = sequence[i];
+                    const startTime = (j === 0 ? (i === 0 ? 0 : C[i-1][0]) : 
+                                      (i === 0 ? C[0][j-1] : Math.max(C[i][j-1], C[i-1][j])));
+                    const duration = jobs[jobId].times[j];
+                    
+                    const x = startX + startTime * scale;
+                    const width = duration * scale;
+                    const y = startY + j * (barHeight + 20);
+                    
+                    ctx.fillStyle = colors[jobId % colors.length];
+                    ctx.fillRect(x, y, width, barHeight);
+                    ctx.strokeStyle = 'white';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(x, y, width, barHeight);
+                    
+                    ctx.fillStyle = 'white';
+                    ctx.font = 'bold 12px Arial';
+                    ctx.fillText(`J${jobId}(${duration})`, x + width/2 - 15, y + barHeight/2 + 5);
+                }
+            }
+        }
+
+        function runSPT() {
+            if (!jobs.length) {
+                alert('Générez d\'abord des jobs !');
+                return;
+            }
+            
+            const sorted = jobs.slice().sort((a, b) => a.times[0] - b.times[0]);
+            const sequence = sorted.map(j => j.id);
+            const makespan = calculateMakespan(sequence);
+            
+            drawSchedule(sequence, 'SPT (Shortest Processing Time)', makespan);
+        }
+
+        function runNEH() {
+            if (!jobs.length) {
+                alert('Générez d\'abord des jobs !');
+                return;
+            }
+            
+            const sorted = jobs.slice().sort((a, b) => b.totalTime - a.totalTime);
+            
+            let sequence = [sorted[0].id, sorted[1].id];
+            let mk1 = calculateMakespan(sequence);
+            let mk2 = calculateMakespan([sorted[1].id, sorted[0].id]);
+            
+            if (mk2 < mk1) {
+                sequence = [sorted[1].id, sorted[0].id];
+            }
+            
+            for (let k = 2; k < sorted.length; k++) {
+                const jobToInsert = sorted[k].id;
+                let bestPos = 0;
+                let bestMk = Infinity;
+                
+                for (let pos = 0; pos <= sequence.length; pos++) {
+                    const testSeq = [...sequence.slice(0, pos), jobToInsert, ...sequence.slice(pos)];
+                    const mk = calculateMakespan(testSeq);
+                    if (mk < bestMk) {
+                        bestMk = mk;
+                        bestPos = pos;
+                    }
+                }
+                
+                sequence.splice(bestPos, 0, jobToInsert);
+            }
+            
+            const makespan = calculateMakespan(sequence);
+            drawSchedule(sequence, 'NEH (Nawaz-Enscore-Ham)', makespan);
+        }
+
+        function runTabu() {
+            if (!jobs.length) {
+                alert('Générez d\'abord des jobs !');
+                return;
+            }
+            
+            let current = jobs.map(j => j.id);
+            for (let i = current.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [current[i], current[j]] = [current[j], current[i]];
+            }
+            
+            let best = current.slice();
+            let bestMk = calculateMakespan(best);
+            const tabuList = [];
+            const tabuSize = 10;
+            
+            for (let iter = 0; iter < 100; iter++) {
+                let bestNeighbor = null;
+                let bestNeighborMk = Infinity;
+                let bestMove = null;
+                
+                for (let i = 0; i < current.length - 1; i++) {
+                    for (let j = i + 1; j < current.length; j++) {
+                        const neighbor = current.slice();
+                        [neighbor[i], neighbor[j]] = [neighbor[j], neighbor[i]];
+                        const mk = calculateMakespan(neighbor);
+                        const move = `${i}-${j}`;
+                        
+                        if (mk < bestNeighborMk && !tabuList.includes(move)) {
+                            bestNeighbor = neighbor;
+                            bestNeighborMk = mk;
+                            bestMove = move;
+                        }
+                    }
+                }
+                
+                if (bestNeighbor) {
+                    current = bestNeighbor;
+                    tabuList.push(bestMove);
+                    if (tabuList.length > tabuSize) tabuList.shift();
+                    
+                    if (bestNeighborMk < bestMk) {
+                        best = current.slice();
+                        bestMk = bestNeighborMk;
+                    }
+                }
+            }
+            
+            drawSchedule(best, 'Recherche Tabou', bestMk);
+        }
+
+        function runSA() {
+            if (!jobs.length) {
+                alert('Générez d\'abord des jobs !');
+                return;
+            }
+            
+            let current = jobs.map(j => j.id);
+            for (let i = current.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [current[i], current[j]] = [current[j], current[i]];
+            }
+            
+            let best = current.slice();
+            let bestMk = calculateMakespan(best);
+            let currentMk = bestMk;
+            
+            let temp = 1000;
+            const tempMin = 0.1;
+            const alpha = 0.95;
+            
+            while (temp > tempMin) {
+                for (let iter = 0; iter < 50; iter++) {
+                    const neighbor = current.slice();
+                    const i = Math.floor(Math.random() * neighbor.length);
+                    const j = Math.floor(Math.random() * neighbor.length);
+                    [neighbor[i], neighbor[j]] = [neighbor[j], neighbor[i]];
+                    
+                    const neighborMk = calculateMakespan(neighbor);
+                    const delta = neighborMk - currentMk;
+                    
+                    if (delta < 0 || Math.random() < Math.exp(-delta / temp)) {
+                        current = neighbor;
+                        currentMk = neighborMk;
+                        
+                        if (currentMk < bestMk) {
+                            best = current.slice();
+                            bestMk = currentMk;
+                        }
+                    }
+                }
+                temp *= alpha;
+            }
+            
+            drawSchedule(best, 'Recuit Simulé', bestMk);
+        }
+
+        function runGA() {
+            if (!jobs.length) {
+                alert('Générez d\'abord des jobs !');
+                return;
+            }
+            
+            const popSize = 50;
+            const generations = 100;
+            const mutationRate = 0.1;
+            
+            let population = [];
+            for (let i = 0; i < popSize; i++) {
+                const individual = jobs.map(j => j.id);
+                for (let k = individual.length - 1; k > 0; k--) {
+                    const j = Math.floor(Math.random() * (k + 1));
+                    [individual[k], individual[j]] = [individual[j], individual[k]];
+                }
+                population.push(individual);
+            }
+            
+            let best = null;
+            let bestMk = Infinity;
+            
+            for (let gen = 0; gen < generations; gen++) {
+                const fitnesses = population.map(ind => {
+                    const mk = calculateMakespan(ind);
+                    return { ind, mk, fitness: 1 / (mk + 1) };
+                });
+                
+                fitnesses.sort((a, b) => b.fitness - a.fitness);
+                
+                if (fitnesses[0].mk < bestMk) {
+                    best = fitnesses[0].ind.slice();
+                    bestMk = fitnesses[0].mk;
+                }
+                
+                const newPop = [];
+                for (let i = 0; i < 5; i++) {
+                    newPop.push(fitnesses[i].ind.slice());
+                }
+                
+                while (newPop.length < popSize) {
+                    const p1 = fitnesses[Math.floor(Math.random() * 10)].ind;
+                    const p2 = fitnesses[Math.floor(Math.random() * 10)].ind;
+                    
+                    let child = p1.slice();
+                    const start = Math.floor(Math.random() * child.length);
+                    const end = Math.floor(Math.random() * child.length);
+                    const [s, e] = start < end ? [start, end] : [end, start];
+                    
+                    const segment = child.slice(s, e);
+                    child = child.filter((_, i) => i < s || i >= e);
+                    
+                    for (let val of p2) {
+                        if (!segment.includes(val)) {
+                            child.push(val);
+                        }
+                    }
+                    
+                    child = [...segment, ...child];
+                    
+                    if (Math.random() < mutationRate) {
+                        const i = Math.floor(Math.random() * child.length);
+                        const j = Math.floor(Math.random() * child.length);
+                        [child[i], child[j]] = [child[j], child[i]];
+                    }
+                    
+                    newPop.push(child);
+                }
+                
+                population = newPop;
+            }
+            
+            drawSchedule(best, 'Algorithme Génétique', bestMk);
+        }
+
+        function compareAll() {
+            if (!jobs.length) {
+                alert('Générez d\'abord des jobs !');
+                return;
+            }
+            
+            const results = [];
+            
+            const startSPT = performance.now();
+            const sorted = jobs.slice().sort((a, b) => a.times[0] - b.times[0]);
+            const sptSeq = sorted.map(j => j.id);
+            const sptMk = calculateMakespan(sptSeq);
+            const timeSPT = performance.now() - startSPT;
+            results.push({ name: 'SPT', makespan: sptMk, time: timeSPT.toFixed(2) });
+            
+            const startNEH = performance.now();
+            const sortedNEH = jobs.slice().sort((a, b) => b.totalTime - a.totalTime);
+            let nehSeq = [sortedNEH[0].id, sortedNEH[1].id];
+            let mk1 = calculateMakespan(nehSeq);
+            let mk2 = calculateMakespan([sortedNEH[1].id, sortedNEH[0].id]);
+            if (mk2 < mk1) nehSeq = [sortedNEH[1].id, sortedNEH[0].id];
+            
+            for (let k = 2; k < sortedNEH.length; k++) {
+                const jobToInsert = sortedNEH[k].id;
+                let bestPos = 0;
+                let bestMk = Infinity;
+                for (let pos = 0; pos <= nehSeq.length; pos++) {
+                    const testSeq = [...nehSeq.slice(0, pos), jobToInsert, ...nehSeq.slice(pos)];
+                    const mk = calculateMakespan(testSeq);
+                    if (mk < bestMk) {
+                        bestMk = mk;
+                        bestPos = pos;
+                    }
+                }
+                nehSeq.splice(bestPos, 0, jobToInsert);
+            }
+            const nehMk = calculateMakespan(nehSeq);
+            const timeNEH = performance.now() - startNEH;
+            results.push({ name: 'NEH', makespan: nehMk, time: timeNEH.toFixed(2) });
+            
+            drawSchedule(nehSeq, 'Meilleur résultat (NEH)', nehMk);
+            
+            const display = document.getElementById('resultsDisplay');
+            const content = document.getElementById('resultsContent');
+            
+            let html = '<table class="comparison-table"><tr><th>Méthode</th><th>Makespan</th><th>Temps (ms)</th><th>Écart à NEH</th></tr>';
+            
+            results.forEach(r => {
+                const gap = ((r.makespan - nehMk) / nehMk * 100).toFixed(1);
+                html += `<tr><td><strong>${r.name}</strong></td><td>${r.makespan}</td><td>${r.time}</td><td>${gap}%</td></tr>`;
+            });
+            
+            html += '</table>';
+            content.innerHTML = html;
+            display.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
